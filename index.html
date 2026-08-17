@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Carnet Chantier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<div class="wrap">
+
+  <header class="top">
+    <div class="badge stamp">CC</div>
+    <div>
+      <h1>Carnet Chantier</h1>
+      <div class="sub">Ticket client + catalogue fournisseurs <span class="ar">تذكرة الزبون وقائمة الموردين</span></div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" id="tabTicket" onclick="showView('ticket')">Ticket</button>
+    <button class="tab" id="tabCat" onclick="showView('cat')">Catalogue</button>
+    <button class="tab" id="tabHist" onclick="showView('hist')">Historique</button>
+  </div>
+
+  <!-- ===================== TICKET VIEW ===================== -->
+  <div id="viewTicket">
+    <div class="ticket">
+      <div class="ticket-head">
+        <span class="ticket-no" id="ticketNo">N° —</span>
+        <div class="ticket-date" id="ticketDateLabel"></div>
+      </div>
+
+      <div class="field">
+        <label>Nom du propriétaire <span class="ar">اسم صاحب البيت</span></label>
+        <input type="text" id="ownerName" placeholder="ex: Sadek Belkacem">
+      </div>
+      <div class="field">
+        <label>Adresse / quartier <span class="ar">العنوان</span></label>
+        <input type="text" id="ownerAddr" placeholder="ex: Hai El Wiam, Ghardaïa">
+      </div>
+
+      <div class="field">
+        <label>Chercher une pièce (catalogue) <span class="ar">بحث عن قطعة</span></label>
+        <div class="search-wrap">
+          <input type="text" id="searchBox" autocomplete="off" placeholder="ex: coude, mitigeur, joint...">
+          <div class="dropdown" id="dropdown"></div>
+        </div>
+      </div>
+
+      <div class="items" id="itemsList">
+        <div class="empty-hint">Aucune pièce ajoutée. Tapez un nom ci-dessus.<br><span class="ar">لم تتم إضافة أي قطعة بعد</span></div>
+      </div>
+
+      <div class="total-bar">
+        <span class="lbl">Total estimé <span class="ar">المجموع</span></span>
+        <span class="val" id="totalVal">0 DA</span>
+      </div>
+      <div class="total-note" id="totalNote"></div>
+
+      <div class="actions">
+        <button class="btn-save" onclick="saveTicket()">💾 Enregistrer</button>
+        <button class="btn-outline" onclick="downloadTicket()">⬇️ Télécharger</button>
+        <button class="btn-outline" onclick="downloadTicket()">⬇️ Télécharger</button>
+        <button class="btn-outline" onclick="window.print()">🖨️ Imprimer</button>
+      </div>
+    </div>
+    <button class="tab btn-new" style="width:100%" onclick="newTicket(true)">+ Nouveau ticket vierge</button>
+  </div>
+
+  <!-- ===================== CATALOGUE VIEW ===================== -->
+  <div id="viewCat" style="display:none">
+    <div class="cat-intro">
+      <b>Le catalogue alimente le ticket :</b> tout ce que vous ajoutez ou modifiez ici (prix, photo) apparaît ensuite dans la recherche du ticket, avec le prix déjà rempli. Cliquez <span class="mono">🖼️</span> pour coller un lien photo, ou <span class="mono">📷</span> pour prendre une photo directement.
+      <br><span class="ar">الكتالوغ يغذي التذكرة: كل ما تضيفه هنا (السعر، الصورة) يظهر مباشرة عند البحث في التذكرة.</span>
+    </div>
+
+    <div class="cat-sec">
+      <div class="cat-head"><h2><span class="tag-dot copper"></span>Plomberie — Energical</h2><span class="src">Ghardaïa</span></div>
+      <div class="grid" id="grid-plumb"></div>
+    </div>
+    <div class="cat-sec">
+      <div class="cat-head"><h2><span class="tag-dot steel"></span>Chelia Store</h2><span class="src">cheliastore.dz</span></div>
+      <div class="grid" id="grid-chelia"></div>
+    </div>
+    <div class="cat-sec">
+      <div class="cat-head"><h2><span class="tag-dot volt"></span>Électricité — Energical</h2><span class="src">Ghardaïa</span></div>
+      <div class="grid" id="grid-elec"></div>
+    </div>
+    <div class="cat-sec">
+      <div class="cat-head"><h2><span class="tag-dot steel"></span>Pièces courantes</h2><span class="src">génériques — toutes marques</span></div>
+      <div class="grid" id="grid-generic"></div>
+    </div>
+    <div class="cat-sec">
+      <div class="cat-head"><h2><span class="tag-dot ink"></span>Autres marques <span class="ar" style="font-size:13px;color:var(--steel);font-weight:600;">أخرى</span></h2></div>
+      <div class="grid" id="grid-custom"></div>
+    </div>
+  </div>
+
+  <!-- ===================== HISTORY VIEW ===================== -->
+  <div id="viewHist" style="display:none">
+    <div class="history">
+      <h2>Tickets enregistrés <span class="ar">السجل</span></h2>
+      <div id="histList"></div>
+    </div>
+  </div>
+
+  <!-- ===================== TICKET DETAIL ===================== -->
+  <div id="viewDetail" style="display:none">
+    <div class="ticket" id="detailTicket"></div>
+    <div class="view-actions">
+      <button onclick="showView('hist')">← Retour</button>
+      <button onclick="downloadTicket(true)">⬇️ Télécharger</button>
+      <button onclick="downloadTicket(true)">⬇️ Télécharger</button>
+      <button class="danger" onclick="deleteCurrentDetail()">🗑️ Supprimer</button>
+    </div>
+  </div>
+
+  <footer>Tout reste sur cet appareil (ce navigateur) — rien n'est envoyé sur internet à part l'email ou le fichier que vous choisissez d'envoyer. Gardez une copie de ce fichier .html en lieu sûr de temps en temps.</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+    <script src="js/main.js"></script>
+    <!-- Service Worker Registration -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js")
+            .then((registration) => {
+              console.log("Service Worker registered with scope: ", registration.scope);
+            })
+            .catch((error) => {
+              console.log("Service Worker registration failed: ", error);
+            });
+        });
+      }
+    </script>
+</body>
